@@ -123,7 +123,7 @@ ENDIF
 ;-DEFINE PIN AS I/O OR TOUCH INPUT
 ;---------------------------------
 ;                               :.3.:.:.:.:.2.:.:.:.:.1.:.:.:.:.B   ;0=IO
-#define IO_TOUCH_ATTR           00001110110011111110111111001110B   ;1=TOUCH INPUT
+#define IO_TOUCH_ATTR           00000000000011111110111111001000B   ;1=TOUCH INPUT
 ;                               21^987654321^987654321^987654321B   ;KEY32~KEY1
 
 

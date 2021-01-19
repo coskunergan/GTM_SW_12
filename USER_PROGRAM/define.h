@@ -40,41 +40,52 @@
 
 #define IRDA_PIN   _pa1
 
-#define DISPLAY_CLOCK_PIN _pa6
-#define DISPLAY_A_PIN    _pe4
-#define DISPLAY_B_PIN    _pa6
-#define DISPLAY_C_PIN    _pa7
-#define DISPLAY_D_PIN    _pf2
 //PBS1  PBS17 PBS16 PBS15 PBS14 || PBS13 PBS12 PBS11 PBS10
 //          PB7         PB6            PB5         PB4
-#define BEEP_ON       _pbs11=0;_pbs10=1; // PE4
-#define BEEP_OFF      _pbs11=0;_pbs10=0;
+#define BEEP_ON         _pes06=1;     
+#define BEEP_OFF        _pes06=0;_pe3=0;
 
-#define Relay_Pull()    _pa5=1
-#define Relay_Zero()    _pa5=0
+#define Relay_Pull()    _pb6=1
+#define Relay_Zero()    _pb6=0
 
-#define BACKLIGHT_LEDS_OFF()    _pe0=0
-#define BACKLIGHT_LEDS_ON()    _pe0=1
+#define BACKLIGHT_LEDS_OFF()   _pb5=0
+#define BACKLIGHT_LEDS_ON()    _pb5=1
 
-#define CONTROL_LEDS_OFF()    _pe1=0
-#define CONTROL_LEDS_ON()    _pe1=1
+#define CONTROL_LEDS_OFF()  _pe1=0
+#define CONTROL_LEDS_ON()   _pe1=1
 
-#define POWER_ICON_OFF()    _pa4=1
-#define POWER_ICON_ON()    _pa4=0
-#define POWER_ICON_TOGGLE() _pa4=!_pa4
+#define POWER_ICON_OFF()    _pb4=1
+#define POWER_ICON_ON()     _pb4=0
+#define POWER_ICON_TOGGLE() _pb4=!_pb4
 
 #ifdef FAN_SWAP_ACTIVE
-#define FAN1_PIN      _pe6
+#define FAN1_PIN      _pe7
 #define FAN2_PIN      _pa1
 #else
 #define FAN1_PIN      _pa1
-#define FAN2_PIN      _pe6
+#define FAN2_PIN      _pe7
 #endif
 
 #define FAN1_RUN()    FAN1_PIN=1
 #define FAN1_OFF()    FAN1_PIN=0
 #define FAN2_RUN()    FAN2_PIN=1
 #define FAN2_OFF()    FAN2_PIN=0
+
+#define DISP_COM1  _pe2
+#define DISP_COM2  _pe6
+#define DISP_COM3  _pe1
+#define DISP_COM4  _pe0
+#define DISP_COM5  _pb1
+#define DISP_COM6  _pb0
+
+#define DISP_SEG_A _pf5
+#define DISP_SEG_B _pa7
+#define DISP_SEG_C _pf3
+#define DISP_SEG_D _pa6
+#define DISP_SEG_E _pa5
+#define DISP_SEG_F _pf0
+#define DISP_SEG_G _pf1
+#define DISP_SEG_DP _pf2
 
 #define KEY_BEEP_MS   		200
 #define START_BEEP_MS   	500
@@ -111,68 +122,35 @@
 #define BAR_SLEEP_TIMEOUT       90 // 45 sec
 #define ALARM_REPEAT_VALUE	30
 
-#define KEY_WARM_B     2
-#define KEY_SB0        3
-#define KEY_SB1        4
-#define KEY_SB3        7
-#define KEY_SB5        8
-#define KEY_SB7        9
-#define KEY_SB9        10
-#define KEY_SBA        11
-#define KEY_WARM_C     12
-#define KEY_DEC        14
-#define KEY_INC        15
-#define KEY_LOCK       16
-#define KEY_ON_OFF     17
-#define KEY_PAUSE      18
-#define KEY_SC0        19
-#define KEY_SC1        20
-#define KEY_SC3        23
-#define KEY_SC5        24
-#define KEY_SC7        26
-#define KEY_SC9        27
-#define KEY_SCA        28
-#define KEY_TIMER      29
-#define KEY_BRIDGEA    32
-#define KEY_SAA        33
-#define KEY_SA9        34
-#define KEY_SA7        35
-#define KEY_SA5        36
-#define KEY_SA3        37
-#define KEY_SA1        38
-#define KEY_SA0        39
-#define KEY_WARM_A     40
-#define KEY_BRIDGED    41
-#define KEY_SDA        42
-#define KEY_SD9        43
-#define KEY_SD7        44
-#define KEY_SD5        45
-#define KEY_SD3        46
-#define KEY_SD1        47
-#define KEY_SD0        48
-#define KEY_WARM_D     49
+#define KEY_TIMER      4  
+#define KEY_BOOST      7  
+#define KEY_SA9        8  
+#define KEY_SA7        9  
+#define KEY_SA5        10 
+#define KEY_SA3        11 
+#define KEY_SA1        12 
+#define KEY_SA0        14
+#define KEY_ZONE4      15
+#define KEY_ZONE3      16
+#define KEY_ZONE1      17
+#define KEY_ZONE2      18
+#define KEY_LOCK       19 
+#define KEY_ON_OFF     20 
+#define KEY_VERSION    21
+#define KEY_WARM       22 
+#define KEY_PAUSE      23 
+#define KEY_BRIDGEA    24
+#define KEY_BRIDGEB    25
+#define KEY_SA2        26
+#define KEY_SA4        27
+#define KEY_SA6        28
+#define KEY_SA8        29
+#define KEY_WARM_A     30
+#define KEY_WARM_B     31
+#define KEY_WARM_C     32
+#define KEY_WARM_D     33
+#define KEY_FAIL       34
 
-#define KEY_SA2        50
-#define KEY_SA4        51
-#define KEY_SA6        52
-#define KEY_SA8        53
-
-#define KEY_SB2        54
-#define KEY_SB4        55
-#define KEY_SB6        56
-#define KEY_SB8        57
-
-#define KEY_SC2        58
-#define KEY_SC4        59
-#define KEY_SC6        60
-#define KEY_SC8        61
-
-#define KEY_SD2        62
-#define KEY_SD4        63
-#define KEY_SD6        64
-#define KEY_SD8        65
-#define KEY_FAIL       66
-#define KEY_VERSION    67
 #define KEY_IGNORE     0
 
 #define disableinterrupt() 	_emi=0
