@@ -15,7 +15,6 @@
     Procces_Uart();\
     Procces_Scheduled_Timer();\
     Key_Procces();\
-    Refresh_Display();\
 
 static const uint8_t TouchKey_Table[] =
 {

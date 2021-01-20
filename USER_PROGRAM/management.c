@@ -96,9 +96,15 @@ void System_Shutdown(void) // 6 zone ok
     uint8_t zone;
     System = SYSTEM_OFF;
     Flag.Select_Timer_Display = RESET;
+#ifdef BRIDGE_AB_ACTIVE
     BridgeFlag.AB = RESET;
+#endif    
+#ifdef BRIDGE_CD_ACTIVE
     BridgeFlag.CD = RESET;
+#endif    
+#ifdef BRIDGE_EF_ACTIVE    
     BridgeFlag.EF = RESET;
+#endif    
     Select_Zone = ZONE_NONE;
     Stop_Timer(FREE_ALARM_TIMER);
     for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
@@ -967,6 +973,7 @@ DEFINE_ISR(TIMER_ISR, 0x20)   // 1mSec 6 zone ok
 #ifdef CN4_LED_PWM
     Led_Pwm_Ms_Tick();
 #endif
+    Refresh_Display();
 }
 /****************************************************************************/
 void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
@@ -1056,12 +1063,10 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case ZONE_STATE_PROCCES_TIMER:
             Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT);
-            disableinterrupt();
             for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
             {
                 Zone_Procces(zone);
             }
-            enableinterrupt();
             break;
         case DISPLAY_FLIP_TIMER:
             for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
@@ -1239,9 +1244,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case TIME_DISPLAY_PROCCES_TIMER:
             Start_Timer(TIME_DISPLAY_PROCCES_TIMER, TIME_DISPLAY_PROCCES_TIMEOUT);
-            disableinterrupt();
             Time_Display_Procces();
-            enableinterrupt();
             break;
             case_group(POWER_REDUCTION_TIMER):
                 zone = timer_id - ZONE1_POWER_REDUCTION_TIMER;
@@ -1443,6 +1446,7 @@ void Key_Procces(void)
         temp_key_a |= (uint32_t)((uint32_t)DATA_BUF[1] << 8);
         temp_key_a |= (uint32_t)((uint32_t)DATA_BUF[2] << 16);
         temp_key_a |= (uint32_t)((uint32_t)DATA_BUF[3] << 24);
+        enableinterrupt();
         Key_Value = 0;
         j = 0;
         for(i = 0; i < 21; i++)
@@ -1493,8 +1497,7 @@ void Key_Procces(void)
         //         && (temp16_d & 0x00FE))
         // {
         //     Key_Value = KEY_BRIDGED;
-        // }
-        enableinterrupt();
+        // }        
     }
     //-------------------
     if(Key_Value == 0)
@@ -1562,7 +1565,9 @@ void Key_Procces(void)
                         Start_Timer(ZONE1_PAN_TIMER, PAN_TIMEOUT);
                         break;
                     case KEY_ZONE2:
+#ifdef BRIDGE_AB_ACTIVE                    
                         if(BridgeFlag.AB == RESET)
+#endif                        
                         {
                             Buzzer_Beep(KEY_BEEP_MS);
                             Select_Zone = ZONE2;
@@ -1572,7 +1577,9 @@ void Key_Procces(void)
                         }
                         break;
                     case KEY_ZONE3:
+#ifdef BRIDGE_CD_ACTIVE                    
                         if(BridgeFlag.CD == RESET)
+#endif   
                         {
                             Buzzer_Beep(KEY_BEEP_MS);
                             Select_Zone = ZONE3;
