@@ -142,10 +142,6 @@ void DelayMs(volatile uint8_t t)
     }
 }
 /*************************************************************************/
-void PowerOn_Display_Full(void)
-{
-}
-/*************************************************************************/
 void Display_DotPointWrite(Display_t sel, bool dot_point)
 {
     display_buffer[sel] &= ~dbit(seg_db);
@@ -159,17 +155,21 @@ void Display_CharacterWrite(Display_t sel, Character_t value)
 {
     display_buffer[sel] = Display_Char_Table[value];
 }
-/****************************************************************************/
-void Display_BarWrite(Display_t sel, uint8_t value)
+/*************************************************************************/
+void PowerOn_Display_Full(void)
 {
-}
-/****************************************************************************/
-void Display_IconWrite(Display_t sel, Icon_t icon, bool value)
-{
-}
-/****************************************************************************/
-void Display_ContrastWrite(Display_t sel, uint8_t value)
-{
+    Display_CharacterWrite(0, _8);
+    Display_DotPointWrite(0, SET);
+    Display_CharacterWrite(1, _8);
+    Display_DotPointWrite(1, SET);
+    Display_CharacterWrite(2, _8);
+    Display_DotPointWrite(2, SET);
+    Display_CharacterWrite(3, _8);
+    Display_DotPointWrite(3, SET);
+    Display_CharacterWrite(4, _8);
+    Display_DotPointWrite(4, SET);
+    Display_CharacterWrite(5, _8);
+    Display_DotPointWrite(5, SET);
 }
 /****************************************************************************/
 /****************************************************************************/

@@ -18,7 +18,7 @@
 //#define TEST_MODE
 //!!!!!!!!!!!!!!!!!!!!!!!!
 
-#define CN4_LED_PWM
+//#define CN4_LED_PWM
 //#define FAN_SWAP_ACTIVE // normal ITS slider da bu satir kapali olmali
 #define BRIDGE_AB_ACTIVE
 #define BRIDGE_CD_ACTIVE
@@ -137,19 +137,14 @@
 #define KEY_LOCK       19 
 #define KEY_ON_OFF     20 
 #define KEY_VERSION    21
-#define KEY_WARM       22 
 #define KEY_PAUSE      23 
-#define KEY_BRIDGEA    24
-#define KEY_BRIDGEB    25
+#define KEY_BRIDGE_AB  24
+#define KEY_BRIDGE_CD  25
 #define KEY_SA2        26
 #define KEY_SA4        27
 #define KEY_SA6        28
 #define KEY_SA8        29
-#define KEY_WARM_A     30
-#define KEY_WARM_B     31
-#define KEY_WARM_C     32
-#define KEY_WARM_D     33
-#define KEY_FAIL       34
+#define KEY_FAIL       30
 
 #define KEY_IGNORE     0
 

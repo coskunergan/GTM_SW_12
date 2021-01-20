@@ -79,8 +79,6 @@ typedef enum
 {
     NO_WARM = 0,
     WARM_1,
-    WARM_2,
-    WARM_3,
     NUMBER_OF_WARM
 } Warm_t;
 

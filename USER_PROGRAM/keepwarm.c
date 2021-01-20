@@ -56,56 +56,56 @@ void KeepWarm_Procces(void)
                 }
             }
             break;
-            case WARM_2://70¡À5¡æ
-            {
-                temp = OvenTemperature[zone];
-                if((Degree[2][0] <= temp) && (temp < Degree[2][1]))
-                {
-                    Zone_Step[zone] = STEP_7;
-                }
-                else if((Degree[2][1] <= temp) && (temp < Degree[2][2]))
-                {
-                    Zone_Step[zone] = STEP_5;
-                }
-                else if((Degree[2][2] <= temp) && (temp < Degree[2][3]))
-                {
-                    Zone_Step[zone] = STEP_4;
-                }
-                // else if((Degree[2][3] <= temp) && (temp < Degree[2][4]))
-                // {
-                //     Zone_Step[zone] = STEP_1;
-                // }
-                else
-                {
-                    Zone_Step[zone] = STEP_1;
-                }
-            }
-            break;
-            case WARM_3://85¡À5¡æ
-            {
-                temp = OvenTemperature[zone];
-                if((Degree[3][0] <= temp) && (temp < Degree[3][1]))
-                {
-                    Zone_Step[zone] = STEP_7;
-                }
-                else if((Degree[3][1] <= temp) && (temp < Degree[3][2]))
-                {
-                    Zone_Step[zone] = STEP_5;
-                }
-                else if((Degree[3][2] <= temp) && (temp < Degree[3][3]))
-                {
-                    Zone_Step[zone] = STEP_4;
-                }
-                // else if((Degree[3][3] <= temp) && (temp < Degree[3][4]))
-                // {
-                //     Zone_Step[zone] = STEP_1;
-                // }
-                else
-                {
-                    Zone_Step[zone] = STEP_1;
-                }
-            }
-            break;
+            // case WARM_2://70¡À5¡æ
+            // {
+            //     temp = OvenTemperature[zone];
+            //     if((Degree[2][0] <= temp) && (temp < Degree[2][1]))
+            //     {
+            //         Zone_Step[zone] = STEP_7;
+            //     }
+            //     else if((Degree[2][1] <= temp) && (temp < Degree[2][2]))
+            //     {
+            //         Zone_Step[zone] = STEP_5;
+            //     }
+            //     else if((Degree[2][2] <= temp) && (temp < Degree[2][3]))
+            //     {
+            //         Zone_Step[zone] = STEP_4;
+            //     }
+            //     // else if((Degree[2][3] <= temp) && (temp < Degree[2][4]))
+            //     // {
+            //     //     Zone_Step[zone] = STEP_1;
+            //     // }
+            //     else
+            //     {
+            //         Zone_Step[zone] = STEP_1;
+            //     }
+            // }
+            // break;
+            // case WARM_3://85¡À5¡æ
+            // {
+            //     temp = OvenTemperature[zone];
+            //     if((Degree[3][0] <= temp) && (temp < Degree[3][1]))
+            //     {
+            //         Zone_Step[zone] = STEP_7;
+            //     }
+            //     else if((Degree[3][1] <= temp) && (temp < Degree[3][2]))
+            //     {
+            //         Zone_Step[zone] = STEP_5;
+            //     }
+            //     else if((Degree[3][2] <= temp) && (temp < Degree[3][3]))
+            //     {
+            //         Zone_Step[zone] = STEP_4;
+            //     }
+            //     // else if((Degree[3][3] <= temp) && (temp < Degree[3][4]))
+            //     // {
+            //     //     Zone_Step[zone] = STEP_1;
+            //     // }
+            //     else
+            //     {
+            //         Zone_Step[zone] = STEP_1;
+            //     }
+            // }
+            // break;
             default:
                 break;
         }

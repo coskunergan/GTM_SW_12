@@ -81,7 +81,5 @@ void PowerOn_Display_Full(void);
 void Display_CharacterWrite(Display_t sel, Character_t value);
 void Display_DotPointWrite(Display_t sel, bool dot_point);
 void Display_BarWrite(Display_t sel, uint8_t value);
-void Display_IconWrite(Display_t sel, Icon_t icon, bool value);
-void Display_ContrastWrite(Display_t sel, uint8_t value);
 
 #endif
