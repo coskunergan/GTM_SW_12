@@ -151,6 +151,7 @@ void Uart_Send_Buffer(uint8_t *ptr, uint8_t size)
     {
         return;
     }
+    disableinterrupt();
     if(_tidle)
     {
         _rxen = 0;
@@ -161,6 +162,7 @@ void Uart_Send_Buffer(uint8_t *ptr, uint8_t size)
     {
         tx_push(*ptr++);
     }
+    enableinterrupt();
 }
 /****************************************************************************/
 uint8_t Uart_Get_Buffer(uint8_t *ptr)

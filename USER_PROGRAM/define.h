@@ -137,14 +137,13 @@
 #define KEY_LOCK       19 
 #define KEY_ON_OFF     20 
 #define KEY_VERSION    21
-#define KEY_PAUSE      23 
-#define KEY_BRIDGE_AB  24
-#define KEY_BRIDGE_CD  25
-#define KEY_SA2        26
-#define KEY_SA4        27
-#define KEY_SA6        28
-#define KEY_SA8        29
-#define KEY_FAIL       30
+#define KEY_BRIDGE_AB  23
+#define KEY_BRIDGE_CD  24
+#define KEY_SA2        25
+#define KEY_SA4        26
+#define KEY_SA6        27
+#define KEY_SA8        28
+#define KEY_FAIL       29
 
 #define KEY_IGNORE     0
 

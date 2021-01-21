@@ -1033,6 +1033,14 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                 Select_Zone = ZONE_NONE;
                 KeepWarm_Procces();
             }
+            if(Key_Value == KEY_TIMER)
+            {
+                Buzzer_Beep(KEY_BEEP_MS);
+                Stop_Timer(ZONE1_ALARM_TIMER + Select_Zone);
+                Select_Zone = ZONE_NONE;
+                Flag.Select_Timer_Display = RESET;
+                Flag.System_Pause = SET;                
+            }
             break;
         case MULTI_KEY_PRESS_TIMER:
             System_Shutdown();
@@ -1417,7 +1425,7 @@ void Key_Procces(void)
                         Flag.System_Pause = RESET;
                         System_Shutdown();
                         break;
-                    case KEY_PAUSE:
+                    case KEY_TIMER:
                         Select_Zone = ZONE_NONE;
                         Flag.System_Pause = RESET;
                         Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(5)); // ignore 5 second
@@ -1525,10 +1533,6 @@ void Key_Procces(void)
                         break;
                     case KEY_LOCK:
                         Select_Zone = ZONE_NONE;
-                        break;
-                    case KEY_PAUSE:
-                        Select_Zone = ZONE_NONE;
-                        Flag.System_Pause = SET;
                         break;
                     case KEY_SA0:
                         if(Alarm_Repeat_Counter)
