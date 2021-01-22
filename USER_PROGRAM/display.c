@@ -122,25 +122,25 @@ void Refresh_Display(void)
     step %= NUMBEROFDISPLAY;
 }
 /*************************************************************************/
-void Delay_Xus(volatile uint8_t t)
-{
-    while(t)
-    {
-        t--;
-    }
-}
+// void Delay_Xus(volatile uint8_t t)
+// {
+//     while(t)
+//     {
+//         t--;
+//     }
+// }
 /*************************************************************************/
-void DelayMs(volatile uint8_t t)
-{
-    while(t)
-    {
-        t--;
-        Delay_Xus(250);
-        Delay_Xus(250);
-        Delay_Xus(250);
-        Delay_Xus(150);
-    }
-}
+// void DelayMs(volatile uint8_t t)
+// {
+//     while(t)
+//     {
+//         t--;
+//         Delay_Xus(250);
+//         Delay_Xus(250);
+//         Delay_Xus(250);
+//         Delay_Xus(150);
+//     }
+// }
 /*************************************************************************/
 void Display_DotPointWrite(Display_t sel, bool dot_point)
 {

@@ -33,10 +33,10 @@ static const uint8_t TouchKey_Table[] =
     KEY_SA1,        //12
     0,              //13
     KEY_SA0,        //14
-    KEY_ZONE4,      //15
-    KEY_ZONE3,      //16
-    KEY_ZONE1,      //17
-    KEY_ZONE2,      //18
+    KEY_ZONE4,      //18
+    KEY_ZONE3,      //17
+    KEY_ZONE1,      //15
+    KEY_ZONE2,      //16
     KEY_LOCK,       //19
     KEY_ON_OFF      //20
 };

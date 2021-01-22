@@ -695,13 +695,22 @@ void Send_Command_Uart(void)
 /****************************************************************************/
 void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
 {
+#ifdef PAN_DEDECT_ACTIVE
     static uint8_t dedect_stabil_count[NUMBER_OF_ZONE];
+#endif
     Start_Timer(ZONE1_COMMUNICATIN_TIMER + zone, ZONE_COMMUNICATIN_TIMEOUT);
     Zone_Real_Step[zone] = Receive_Buffer[4];
+    OvenTemperature[zone] = Receive_Buffer[7];
     if(Zone_Real_Step[zone] & 0x37)
     {
+#ifdef PAN_DEDECT_ACTIVE
+        if(Zone_Dedect_State[zone] == 0)
+        {
+            Key_Value = KEY_ZONE1 + zone;
+        }
         Zone_Dedect_State[zone] = 1;
         dedect_stabil_count[zone] = 3;
+#endif
         Zone_NoPan_Flag[zone] = RESET;
         Start_Timer(ZONE1_PAN_TIMER + zone, PAN_TIMEOUT);
 #ifdef BRIDGE_AB_ACTIVE
@@ -726,6 +735,7 @@ void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
         }
 #endif
     }
+#ifdef PAN_DEDECT_ACTIVE
     else if(Flag.System_Pause == RESET)
     {
         if(dedect_stabil_count[zone] == 0)
@@ -737,6 +747,7 @@ void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
             dedect_stabil_count[zone]--;
         }
     }
+#endif
     Zone_Errors[zone] = NO_ERROR;
     if(Zone_Real_Step[zone] & 0x08) // Warning Heat
     {
@@ -771,13 +782,13 @@ void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
 /****************************************************************************/
 void Procces_Uart_Received(void)
 {
-    uint16_t crc;
+    //uint16_t crc;
 
     Uart_Get_Buffer(Receive_Buffer);
 
     if(Receive_Buffer[0] == 'R' && Receive_Buffer[1] == 'X' && Receive_Buffer[3] == ':')
     {
-        if(Receive_Buffer[2] == 'A')
+        /*if(Receive_Buffer[2] == 'A')
         {
             crc = Calc_CRC16(Receive_Buffer, 7);
             if((Receive_Buffer[7] == (uint8_t)(crc >> 8)) && (Receive_Buffer[8] == (uint8_t)(crc)))
@@ -803,7 +814,7 @@ void Procces_Uart_Received(void)
                 }
             }
         }
-        else if(Receive_Buffer[2] == 'B' && Receive_Buffer[14] == '\r' && Receive_Buffer[15] == '\n')
+        else */if(Receive_Buffer[2] == 'B' && Receive_Buffer[14] == '\r' && Receive_Buffer[15] == '\n')
         {
             //00 -> Rigth Up
             //01 -> Left Up
@@ -813,19 +824,15 @@ void Procces_Uart_Received(void)
             {
                 case 0xC0:
                     Receive_Packet_Handle(ZONE1);
-                    OvenTemperature[ZONE1] = Receive_Buffer[7];
                     break;
                 case 0x40:
                     Receive_Packet_Handle(ZONE2);
-                    OvenTemperature[ZONE2] = Receive_Buffer[7];
                     break;
                 case 0x00:
                     Receive_Packet_Handle(ZONE3);
-                    OvenTemperature[ZONE3] = Receive_Buffer[7];
                     break;
                 case 0x80:
                     Receive_Packet_Handle(ZONE4);
-                    OvenTemperature[ZONE4] = Receive_Buffer[7];
                     break;
             }
         }
@@ -851,7 +858,10 @@ DEFINE_ISR(TIMER_ISR, 0x20)   // 1mSec 6 zone ok
 /****************************************************************************/
 void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 {
-    uint8_t zone, step, i, j;
+    uint8_t zone, step;
+#ifdef BRIDGE_AB_ACTIVE
+    uint8_t i, j;
+#endif
     switch(timer_id)
     {
             case_group(BOOST_TIMER):
@@ -1039,7 +1049,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                 Stop_Timer(ZONE1_ALARM_TIMER + Select_Zone);
                 Select_Zone = ZONE_NONE;
                 Flag.Select_Timer_Display = RESET;
-                Flag.System_Pause = SET;                
+                Flag.System_Pause = SET;
             }
             break;
         case MULTI_KEY_PRESS_TIMER:
@@ -1089,6 +1099,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                     }
                 }
             }
+#ifdef VERSION_KEY_ACTIVE
             else if((Key_Value == KEY_VERSION) || (Version_Show_State))
             {
                 Start_Timer(FAST_KEY_TIMER, VERSION_SHOW_TIMEOUT);
@@ -1127,6 +1138,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                         break;
                 }
             }
+#endif
             break;
         case POWER_LIMIT_PROCCES_TIMER:
             Start_Timer(POWER_LIMIT_PROCCES_TIMER, POWER_LIMIT_PROCCES_TIMEOUT);
@@ -1319,6 +1331,24 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
     }
 }
 /****************************************************************************/
+void Zone_Key_SubProcces(uint8_t zone)
+{
+    OvenKeepWarm[zone] = NO_WARM;
+    if(Select_Zone == zone)
+    {
+        Select_Zone = ZONE_NONE;
+        Flag.Select_Timer_Display = RESET;
+    }
+    else
+    {
+        Slider_Value = Zone_Step[zone];
+        Select_Zone = zone;
+        Flag.Select_Timer_Display = RESET;
+        Zone_NoPan_Flag[zone] = RESET;
+        Start_Timer(ZONE1_PAN_TIMER + zone, PAN_TIMEOUT);
+    }
+}
+/****************************************************************************/
 void Key_Procces(void)
 {
     uint32_t temp_key_a;
@@ -1363,10 +1393,12 @@ void Key_Procces(void)
                     break;
             }
             //---- Version Case -----
+#ifdef VERSION_KEY_ACTIVE
             if((System == SYSTEM_OFF) && ((temp_key_a & ((1UL << (KEY_SA0 - 1)) | (1UL << (KEY_SA9 - 1)))) == ((1UL << (KEY_SA0 - 1)) | (1UL << (KEY_SA9 - 1)))))
             {
                 Key_Value = KEY_VERSION;
             }
+#endif
             //-----------------------
         }
         if(j > 2)
@@ -1442,26 +1474,13 @@ void Key_Procces(void)
                         System_Shutdown();
                         break;
                     case KEY_ZONE1:
-                        OvenKeepWarm[ZONE1] = NO_WARM;
-                        if(Select_Zone == ZONE1)
-                        {
-                            Select_Zone = ZONE_NONE;
-                            Flag.Select_Timer_Display = RESET;
-                        }
-                        else
-                        {
-                            Slider_Value = Zone_Step[ZONE1];
-                            Select_Zone = ZONE1;
-                            Flag.Select_Timer_Display = RESET;
-                            Zone_NoPan_Flag[ZONE1] = RESET;
-                            Start_Timer(ZONE1_PAN_TIMER, PAN_TIMEOUT);
-                        }
+                        Zone_Key_SubProcces(ZONE1);
                         break;
                     case KEY_ZONE2:
-                        OvenKeepWarm[ZONE2] = NO_WARM;
 #ifdef BRIDGE_AB_ACTIVE
                         if(BridgeFlag.AB == SET)
                         {
+                            OvenKeepWarm[ZONE2] = NO_WARM;
                             Slider_Value = Zone_Step[ZONE1];
                             Select_Zone = ZONE1;
                             Flag.Select_Timer_Display = RESET;
@@ -1471,26 +1490,14 @@ void Key_Procces(void)
                         else
 #endif
                         {
-                            if(Select_Zone == ZONE2)
-                            {
-                                Select_Zone = ZONE_NONE;
-                                Flag.Select_Timer_Display = RESET;
-                            }
-                            else
-                            {
-                                Slider_Value = Zone_Step[ZONE2];
-                                Select_Zone = ZONE2;
-                                Flag.Select_Timer_Display = RESET;
-                                Zone_NoPan_Flag[ZONE2] = RESET;
-                                Start_Timer(ZONE2_PAN_TIMER, PAN_TIMEOUT);
-                            }
+                            Zone_Key_SubProcces(ZONE2);
                         }
                         break;
                     case KEY_ZONE3:
-                        OvenKeepWarm[ZONE3] = NO_WARM;
 #ifdef BRIDGE_CD_ACTIVE
                         if(BridgeFlag.CD == SET)
                         {
+                            OvenKeepWarm[ZONE3] = NO_WARM;
                             Slider_Value = Zone_Step[ZONE4];
                             Select_Zone = ZONE4;
                             Flag.Select_Timer_Display = RESET;
@@ -1500,36 +1507,11 @@ void Key_Procces(void)
                         else
 #endif
                         {
-                            if(Select_Zone == ZONE3)
-                            {
-                                Select_Zone = ZONE_NONE;
-                                Flag.Select_Timer_Display = RESET;
-                            }
-                            else
-                            {
-                                Slider_Value = Zone_Step[ZONE3];
-                                Select_Zone = ZONE3;
-                                Flag.Select_Timer_Display = RESET;
-                                Zone_NoPan_Flag[ZONE3] = RESET;
-                                Start_Timer(ZONE3_PAN_TIMER, PAN_TIMEOUT);
-                            }
+                            Zone_Key_SubProcces(ZONE3);
                         }
                         break;
                     case KEY_ZONE4:
-                        OvenKeepWarm[ZONE4] = NO_WARM;
-                        if(Select_Zone == ZONE4)
-                        {
-                            Select_Zone = ZONE_NONE;
-                            Flag.Select_Timer_Display = RESET;
-                        }
-                        else
-                        {
-                            Slider_Value = Zone_Step[ZONE4];
-                            Select_Zone = ZONE4;
-                            Flag.Select_Timer_Display = RESET;
-                            Zone_NoPan_Flag[ZONE4] = RESET;
-                            Start_Timer(ZONE4_PAN_TIMER, PAN_TIMEOUT);
-                        }
+                        Zone_Key_SubProcces(ZONE4);
                         break;
                     case KEY_LOCK:
                         Select_Zone = ZONE_NONE;

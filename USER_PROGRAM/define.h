@@ -24,6 +24,7 @@
 #define BRIDGE_CD_ACTIVE
 //#define BRIDGE_EF_ACTIVE  // only 6 zone future
 
+#define VERSION_KEY_ACTIVE
 //#define IRDA_CONTROL_ACTIVE
 #define PAN_DEDECT_ACTIVE
 
@@ -130,10 +131,10 @@
 #define KEY_SA3        11 
 #define KEY_SA1        12 
 #define KEY_SA0        14
-#define KEY_ZONE4      15
-#define KEY_ZONE3      16
-#define KEY_ZONE1      17
-#define KEY_ZONE2      18
+#define KEY_ZONE1      15
+#define KEY_ZONE2      16
+#define KEY_ZONE3      17
+#define KEY_ZONE4      18
 #define KEY_LOCK       19 
 #define KEY_ON_OFF     20 
 #define KEY_VERSION    21
