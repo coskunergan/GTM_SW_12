@@ -32,16 +32,14 @@ typedef enum
 	FAST_KEY_TIMER,
 	POWER_LIMIT_PROCCES_TIMER,
 	TIME_DISPLAY_PROCCES_TIMER,
-	IRDA_PROCCES_TIMER,
-	SYSTEM_SAFETY_TIMER,			
-	BRIDGE_ACTIVATE_TIMER,		
+	SYSTEM_SAFETY_TIMER,	
 	NUMBER_OF_TIMER
 }Timers_t;
 
-void Timers_Ms_Tick(void);
-void Procces_Scheduled_Timer(void);
+inline void Timers_Ms_Tick(void);
+inline void Procces_Scheduled_Timer(void);
 void Start_Timer(Timers_t timer_id, uint16_t delay);
-void Stop_Timer(Timers_t timer_id);
+inline void Stop_Timer(Timers_t timer_id);
 void Stop_All_Timers(void);
 void Event_Scheduled_Timer(Timers_t timer_id);
 FlagStatus_t Is_Timer_Active(Timers_t timer_id);

@@ -53,6 +53,11 @@ uint8_t Safety_Off_Count;
 //-------------------------------
 uint8_t OvenTemperature[NUMBER_OF_ZONE];
 Warm_t OvenKeepWarm[NUMBER_OF_ZONE];
+#ifdef  POWER_SELECTION_ACTIVE
+uint8_t PowerMenuOn;
+uint8_t PowerSel;
+const uint8_t PowerLimitTable[] = { 28, 29, 35, 36, 60, 64, 65, 70, 71, 72, (DEFAULT_POWER_LIMIT / 100) };
+#endif
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
@@ -69,6 +74,17 @@ void System_Initalize(void) // 6 zone ok
     Stop_All_Timers();
 
     Total_Power_Limit = DEFAULT_POWER_LIMIT;
+
+#ifdef  POWER_SELECTION_ACTIVE
+    for(PowerSel = 0; PowerSel < sizeof(PowerLimitTable) - 1; PowerSel++)
+    {
+        if(PowerLimitTable[PowerSel] == Int_Eeprom_Read())
+        {
+            Total_Power_Limit = (Int_Eeprom_Read() * 100);
+            break;
+        }
+    }
+#endif
 
     Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT + FULL_SEGMENT_TEST_DELAY);
     Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
@@ -129,11 +145,13 @@ void System_Start(void) // 6 zone ok
         Zone_Errors[zone] = NO_ERROR;
         Start_Timer(ZONE1_COMMUNICATIN_TIMER + zone, ZONE_COMMUNICATIN_TIMEOUT);
     }
+#ifdef BRIDGE_AB_ACTIVE
     for(zone = 0; zone < NUMBER_OF_BRIDGE; zone++)
     {
         Bridge_Activate_State[zone] = 0;
     }
-    Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(10));
+    Start_Timer(SECOND_PROCCES_TIMER, _SEC(10));
+#endif
 }
 /****************************************************************************/
 void Decrease_High_Step_Zone(void)
@@ -900,12 +918,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
             break;
         case ALARM_TONE_TIMER:
-            if(Alarm_Repeat_Counter)
-            {
-                Alarm_Repeat_Counter--;
-                Buzzer_Beep(ALARM_BEEP_MS);
-                Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
-            }
+            Buzzer_Beep(ALARM_BEEP_MS);
             break;
         case SYSTEM_OFF_TIMER:
             if(System != SYSTEM_OFF)
@@ -934,6 +947,12 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case SECOND_PROCCES_TIMER:
             Start_Timer(SECOND_PROCCES_TIMER, SECOND_PROCCES_TIMEOUT);
+            if(Alarm_Repeat_Counter)
+            {
+                Alarm_Repeat_Counter--;
+                Buzzer_Beep(ALARM_BEEP_MS);
+                Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
+            }
             Fan_Procces();
             KeepWarm_Procces();
             //------------ TEST -------------
@@ -941,6 +960,121 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             // Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] = Key_Value % 16;
             // Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));
             //------------ TEST -------------
+#ifdef BRIDGE_AB_ACTIVE
+            {
+                uint8_t i, j;
+                for(zone = 0; zone < NUMBER_OF_BRIDGE; zone++)
+                {
+                    i = (zone * 2);
+                    j = i + 1;
+                    switch(Bridge_Activate_State[zone])
+                    {
+                        case 0:
+                            if((Zone_Dedect_State[i] == 0) &&
+                                    (Zone_Dedect_State[j] == 0))
+                            {
+                                Bridge_Activate_State[zone] = 1;
+                            }
+                            break;
+                        case 1:
+                            if((Zone_Dedect_State[i] == 1) ||
+                                    (Zone_Dedect_State[j] == 1))
+                            {
+                                Bridge_Activate_State[zone] = 2;
+                            }
+                            break;
+                        case 2:
+                            if((Zone_Dedect_State[i] == 1) &&
+                                    (Zone_Dedect_State[j] == 1))
+                            {
+                                BridgeFlag.Value |= (1 << zone); // releated SET
+                                OvenKeepWarm[i] = NO_WARM;
+                                OvenKeepWarm[j] = NO_WARM;
+                                Zone_Step[i] = STEP_0;
+                                Zone_Step[j] = STEP_0;
+                                Bridge_Activate_State[zone] = 3;
+                            }
+                            else
+                            {
+                                Bridge_Activate_State[zone] = 0;
+                            }
+                        case 3:
+                            if((Zone_Dedect_State[i] == 0) ||
+                                    (Zone_Dedect_State[j] == 0))
+                            {
+                                BridgeFlag.Value &= ~(1 << zone); // releated RESET
+                                OvenKeepWarm[i] = NO_WARM;
+                                OvenKeepWarm[j] = NO_WARM;
+                                Zone_Step[i] = STEP_0;
+                                Zone_Step[j] = STEP_0;
+                                Bridge_Activate_State[zone] = 0;
+                            }
+                            break;
+                    }
+                }
+            }
+#endif
+#ifdef IRDA_CONTROL_ACTIVE
+            {
+                static uint8_t irda_status = 0;
+                if(Select_Zone != ZONE_NONE)
+                {
+                    break;
+                }
+                else if(irda_status == 0)
+                {
+                    if(Total_Power >= 100)
+                    {
+                        Irda_Send(INCREASE);
+                        irda_status = 1;
+                    }
+                }
+                else if(irda_status == 1)
+                {
+                    if(Total_Power == 0)
+                    {
+                        Irda_Send(POWER_OFF);
+                        irda_status = 0;
+                    }
+                    else if(Total_Power >= 2000)
+                    {
+                        Irda_Send(INCREASE);
+                        irda_status = 2;
+                    }
+                }
+                else if(irda_status == 2)
+                {
+                    if(Total_Power == 0)
+                    {
+                        Irda_Send(POWER_OFF);
+                        irda_status = 0;
+                    }
+                    else if(Total_Power >= 3000)
+                    {
+                        Irda_Send(INCREASE);
+                        irda_status = 3;
+                    }
+                    else if(Total_Power < 2000)
+                    {
+                        Irda_Send(DECREASE);
+                        irda_status = 1;
+                    }
+                }
+                else
+                {
+                    if(Total_Power == 0)
+                    {
+                        Irda_Send(POWER_OFF);
+                        irda_status = 0;
+                    }
+                    else if(Total_Power < 3000)
+                    {
+                        Irda_Send(DECREASE);
+                        irda_status = 2;
+                    }
+                }
+            }
+#endif
             break;
         case DISPLAY_CLEAR_TIMER:
             break;
@@ -956,6 +1090,13 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             Flag.Display_Flip = !Flag.Display_Flip;
             break;
         case KEY_LONG_PRESS_TIMER:
+#ifdef  POWER_SELECTION_ACTIVE
+            if((System == SYSTEM_OFF) && (Key_Value == KEY_POWER))
+            {
+                PowerMenuOn = 1;
+                Buzzer_Beep(KEY_BEEP_MS);
+            }
+#endif
             if(Key_Value == KEY_ON_OFF)
             {
                 if(System == SYSTEM_OFF)
@@ -1150,93 +1291,19 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
             case_group(POWER_REDUCTION_TIMER):
                 zone = timer_id - ZONE1_POWER_REDUCTION_TIMER;
-            if(Zone_Step[zone] == STEP_B)
-            {
-                Zone_Step[zone] = STEP_9;
-            }
-            if(Zone_Reduction[zone] == 0)
-            {
-                Zone_Reduction[zone] = 2;
-                Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-            }
-            else if(Zone_Reduction[zone] == 2)
-            {
-                Zone_Reduction[zone] = 3;
-                Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-            }
-            else
+            if(Zone_Step[zone] >= STEP_9)
             {
                 Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-                if(Zone_Step[zone] < STEP_9)
+                if(Zone_Reduction[zone] == 0)
                 {
-                    Zone_Reduction[zone] = 0;
+                    Zone_Reduction[zone] = 2;
+                }
+                else if(Zone_Reduction[zone] == 2)
+                {
+                    Zone_Reduction[zone] = 3;
                 }
             }
             break;
-#ifdef IRDA_CONTROL_ACTIVE
-        case IRDA_PROCCES_TIMER:
-        {
-            static uint8_t irda_status = 0;
-            Start_Timer(IRDA_PROCCES_TIMER, IRDA_PROCCES_TIMEOUT);
-            if(Select_Zone != ZONE_NONE)
-            {
-                break;
-            }
-            else if(irda_status == 0)
-            {
-                if(Total_Power >= 100)
-                {
-                    Irda_Send(INCREASE);
-                    irda_status = 1;
-                }
-            }
-            else if(irda_status == 1)
-            {
-                if(Total_Power == 0)
-                {
-                    Irda_Send(POWER_OFF);
-                    irda_status = 0;
-                }
-                else if(Total_Power >= 2000)
-                {
-                    Irda_Send(INCREASE);
-                    irda_status = 2;
-                }
-            }
-            else if(irda_status == 2)
-            {
-                if(Total_Power == 0)
-                {
-                    Irda_Send(POWER_OFF);
-                    irda_status = 0;
-                }
-                else if(Total_Power >= 3000)
-                {
-                    Irda_Send(INCREASE);
-                    irda_status = 3;
-                }
-                else if(Total_Power < 2000)
-                {
-                    Irda_Send(DECREASE);
-                    irda_status = 1;
-                }
-            }
-            else
-            {
-                if(Total_Power == 0)
-                {
-                    Irda_Send(POWER_OFF);
-                    irda_status = 0;
-                }
-                else if(Total_Power < 3000)
-                {
-                    Irda_Send(DECREASE);
-                    irda_status = 2;
-                }
-            }
-            break;
-        }
-#endif
         case SYSTEM_SAFETY_TIMER:
             if(System != SYSTEM_OFF)
             {
@@ -1271,60 +1338,6 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                 }
                 Safety_Off_Count++;
             }
-            break;
-        case BRIDGE_ACTIVATE_TIMER:
-#ifdef BRIDGE_AB_ACTIVE
-            Start_Timer(BRIDGE_ACTIVATE_TIMER, BRIDGE_ACTIVATE_TIMEOUT);
-            for(zone = 0; zone < NUMBER_OF_BRIDGE; zone++)
-            {
-                i = (zone * 2);
-                j = i + 1;
-                switch(Bridge_Activate_State[zone])
-                {
-                    case 0:
-                        if((Zone_Dedect_State[i] == 0) &&
-                                (Zone_Dedect_State[j] == 0))
-                        {
-                            Bridge_Activate_State[zone] = 1;
-                        }
-                        break;
-                    case 1:
-                        if((Zone_Dedect_State[i] == 1) ||
-                                (Zone_Dedect_State[j] == 1))
-                        {
-                            Bridge_Activate_State[zone] = 2;
-                        }
-                        break;
-                    case 2:
-                        if((Zone_Dedect_State[i] == 1) &&
-                                (Zone_Dedect_State[j] == 1))
-                        {
-                            BridgeFlag.Value |= (1 << zone); // releated SET
-                            OvenKeepWarm[i] = NO_WARM;
-                            OvenKeepWarm[j] = NO_WARM;
-                            Zone_Step[i] = STEP_0;
-                            Zone_Step[j] = STEP_0;
-                            Bridge_Activate_State[zone] = 3;
-                        }
-                        else
-                        {
-                            Bridge_Activate_State[zone] = 0;
-                        }
-                    case 3:
-                        if((Zone_Dedect_State[i] == 0) ||
-                                (Zone_Dedect_State[j] == 0))
-                        {
-                            BridgeFlag.Value &= ~(1 << zone); // releated RESET
-                            OvenKeepWarm[i] = NO_WARM;
-                            OvenKeepWarm[j] = NO_WARM;
-                            Zone_Step[i] = STEP_0;
-                            Zone_Step[j] = STEP_0;
-                            Bridge_Activate_State[zone] = 0;
-                        }
-                        break;
-                }
-            }
-#endif
             break;
         default:
             break;
@@ -1414,8 +1427,22 @@ void Key_Procces(void)
         {
             Key_Value = KEY_BRIDGE_CD;
         }
+#ifdef  POWER_SELECTION_ACTIVE
+        if((temp_key_a & ((1UL << (KEY_ZONE3 - 1)) | (1UL << (KEY_TIMER - 1)))) == ((1UL << (KEY_ZONE3 - 1)) | (1UL << (KEY_TIMER - 1))))
+        {
+            Key_Value = KEY_POWER;
+        }
+#endif
     }
     //-------------------
+#ifdef  POWER_SELECTION_ACTIVE
+    if(PowerMenuOn)
+    {
+        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] =   PowerLimitTable[PowerSel] % 10;
+        Display_Show_Char[DISPLAY_TIME_HIGH][0]   = Display_Show_Char[DISPLAY_TIME_HIGH][1] = PowerLimitTable[PowerSel] / 10;
+        Start_Timer(DISPLAY_CLEAR_TIMER, _MSEC(500));
+    }
+#endif
     if(Key_Value == 0)
     {
         if(Flag.First_Pressed == SET) // Key Release !
@@ -1428,6 +1455,37 @@ void Key_Procces(void)
     }
     else if(Flag.First_Pressed == RESET) // tounch keys
     {
+#ifdef  POWER_SELECTION_ACTIVE
+        if(PowerMenuOn)
+        {
+            if(Key_Value == KEY_ON_OFF)
+            {
+                PowerMenuOn = 0;
+                Buzzer_Beep(FAIL_BEEP_MS);
+            }
+            else if(Key_Value == KEY_TIMER)
+            {
+                Int_Eeprom_Write(PowerLimitTable[PowerSel]);
+                Total_Power_Limit = (PowerLimitTable[PowerSel] * 100);
+                PowerMenuOn = 0;
+                Buzzer_Beep(KEY_BEEP_MS);
+            }
+            else if(Key_Value == KEY_ZONE4)
+            {
+                PowerSel++;
+                Buzzer_Beep(KEY_BEEP_MS);
+            }
+            else if(Key_Value == KEY_ZONE1)
+            {
+                PowerSel--;
+                Buzzer_Beep(KEY_BEEP_MS);
+            }
+            if((sizeof(PowerLimitTable) - 1) <= PowerSel)
+            {
+                PowerSel = 0;
+            }
+        }
+#endif
         Flag.First_Pressed = SET;
         Safety_Off_Count = 0;
         Flag.Display_Flip = RESET;
@@ -1460,7 +1518,9 @@ void Key_Procces(void)
                     case KEY_TIMER:
                         Select_Zone = ZONE_NONE;
                         Flag.System_Pause = RESET;
-                        Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(5)); // ignore 5 second
+#ifdef BRIDGE_AB_ACTIVE
+                        Start_Timer(SECOND_PROCCES_TIMER, _SEC(5)); // ignore 5 second
+#endif
                         break;
                     default:
                         break;

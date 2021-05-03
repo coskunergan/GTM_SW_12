@@ -17,6 +17,8 @@
 
 #include  "define.h"
 
+#include "int_eeprom.h"
+
 #include  "management.h"
 
 #include  "power_table.h"
